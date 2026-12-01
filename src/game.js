@@ -1277,6 +1277,22 @@ class RuneStaffGame2D {
       }
     });
 
+    // Second finger tap anywhere while holding/dragging a tile rotates it 90° on the fly
+    window.addEventListener('pointerdown', (e) => {
+      if (this.state.phase !== 'playing') return;
+      if (this.draggingTrayIdx !== -1 && this.dragPointerId !== null && e.pointerId !== this.dragPointerId) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.selectedTrayIdx = this.draggingTrayIdx;
+        if (!this.isPointerDragging) {
+          this.isPointerDragging = true;
+          this.setDraggingVisualState(true);
+          if (this.tutorial.active && this.tutorial.step === 0) this.advanceTutorialTo(1);
+        }
+        this.rotateActiveTile();
+      }
+    }, { capture: true });
+
     this.ui.el.traySlots.forEach((slotEl, idx) => {
       slotEl.addEventListener('pointerdown', (e) => {
         if (this.state.phase !== 'playing') return;
@@ -1399,6 +1415,7 @@ class RuneStaffGame2D {
 
     this.canvas.addEventListener('pointerdown', (e) => {
       if (this.state.phase !== 'playing') return;
+      if (this.draggingTrayIdx !== -1) return;
       sound.ensureContext();
       if (e.button === 2) {
         e.preventDefault();
