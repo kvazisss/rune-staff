@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Рунный посох</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=gp3" />
+  <script async src="https://games.pikabu.ru/sdk/sdk.js" onload="window.__onPkbSdkLoaded && window.__onPkbSdkLoaded()"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Mobile top navigation bar (visible <= 1024px) -->
+    <header id="mobile-topbar">
+      <button id="btn-drawer-left" class="chrome-btn" type="button">
+        <span>Книга</span>
+      </button>
+      <div class="mobile-quick-stats">
+        <span class="mq-stat hidden" title="Ворота" aria-hidden="true">
+          <span class="ico-slot ico-hp" data-ico="heart"></span>
+          <span id="m-hp" class="num">120/120</span>
+        </span>
+        <span class="mq-stat" title="Золото">
+          <span class="ico-slot ico-gold" data-ico="coin"></span>
+          <span id="m-gold" class="num">0</span>
+        </span>
+        <span class="mq-stat" title="Самоцветы">
+          <span class="ico-slot ico-dust" data-ico="dust"></span>
+          <span id="m-dust" class="num">0</span>
+        </span>
+      </div>
+      <div class="mobile-right-actions">
+        <button id="btn-drawer-right" class="chrome-btn" type="button">
+          <span>Волны</span>
+        </button>
+        <button id="btn-mute-mobile" class="chrome-btn icon-only" type="button" aria-label="Звук"></button>
+      </div>
+    </header>
+
+    <div id="drawer-backdrop" class="hidden"></div>
+
+    <!-- MAIN 3-COLUMN FRAMED GAME LAYOUT -->
+    <main id="game-frame">
+      <!-- LEFT SIDEBAR: INVENTORY + PARCHMENT GRIMOIRE -->
+      <aside id="sidebar-left" class="sidebar wood-panel">
+        <button class="drawer-close-btn" data-close-drawer="left" type="button" aria-label="Закрыть"></button>
+
+        <section class="panel-section">
+          <h2 class="plaque-title">Инвентарь</h2>
+          <div id="inventory-grid" class="inventory-grid"></div>
+          <p id="inventory-empty-hint" class="hidden" aria-hidden="true"></p>
+        </section>
+
+        <section class="panel-section spellbook-section">
+          <h2 class="plaque-title">Книга рун</h2>
+
+          <div class="grimoire-page">
+            <!-- 3 Chain Tier Seals -->
+            <div class="chain-seals" title="Сила заклинания от длины цепи">
+              <div class="chain-seal seal-base">
+                <span class="seal-badge num">5</span>
+                <span class="seal-tag">База</span>
+              </div>
+              <div class="chain-seal seal-mid">
+                <span class="seal-badge num">6–8</span>
+                <span class="seal-tag">Усиление</span>
+              </div>
+              <div class="chain-seal seal-ult">
+                <span class="seal-badge num">9+</span>
+                <span class="seal-tag">Ульт</span>
+              </div>
+            </div>
+
+            <!-- 3 Dynamic Equipped Gem Rows (Top / Mid / Bottom) -->
+            <div id="grimoire-rows" class="grimoire-rows"></div>
+
+            <!-- Keycaps Footer -->
+            <div class="grimoire-keys-wrap">
+              <div class="grimoire-keys-label">Поворот желоба</div>
+              <div class="grimoire-keys" title="Поворот желоба">
+                <kbd class="kc">R</kbd>
+                <kbd class="kc">ПКМ</kbd>
+                <span class="kc kc-ico" data-ico="rotate" title="Колесо мыши" aria-label="Колесо мыши"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER STAGE (2D ILLUSTRATED CANVAS + 32-BIT OVERLAYS + TRAY) -->
+      <section id="center-stage">
+        <div id="stage-canvas-wrap">
+          <canvas id="game-canvas"></canvas>
+        </div>
+
+        <!-- Slow-Motion Calm Vignette -->
+        <div id="slowmo-vignette" aria-hidden="true"></div>
+
+        <!-- Top Stage HUD -->
+        <div id="stage-topbar">
+          <div id="wave-pill" class="stage-meta-bar" title="Этап и волна">
+            <span id="stage-wave-label" class="num">1 · 1/3</span>
+          </div>
+
+          <div id="slowmo-badge" class="slowmo-badge hidden" title="Замедление времени">
+            <span class="num">×0.25</span>
+          </div>
+
+          <div class="topbar-controls">
+            <button id="btn-open-map" class="stage-label-btn hidden" type="button" title="Карта кампании">
+              <span class="ico-slot" data-ico="map" aria-hidden="true"></span>
+              <span>Карта</span>
+            </button>
+            <button id="btn-test" class="stage-icon-btn hidden" type="button" title="Панель теста" aria-label="Панель теста" aria-pressed="false">
+              <span class="ico-slot" data-ico="flask" aria-hidden="true"></span>
+            </button>
+            <button id="btn-tutorial" class="stage-icon-btn hidden" type="button" title="Обучение" aria-label="Обучение"></button>
+            <button id="btn-speed" class="stage-icon-btn stage-speed-btn num" type="button" title="Скорость боя (1× / 1.5×)" aria-label="Скорость боя" aria-pressed="false">1×</button>
+            <button id="btn-music" class="stage-icon-btn hidden" type="button" title="Музыка" aria-label="Музыка" aria-pressed="true"></button>
+            <button id="btn-mute" class="stage-icon-btn hidden" type="button" title="Звук (M)" aria-label="Звук" aria-pressed="false"></button>
+            <button id="btn-pause" class="stage-icon-btn" type="button" title="Пауза (Пробел)" aria-label="Пауза" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <!-- Compact Test & QA Panel -->
+        <div id="test-panel" class="test-panel wood-panel hidden" role="dialog" aria-label="Панель теста">
+          <div class="test-head">
+            <span class="test-title">Панель теста</span>
+            <button id="btn-test-close" class="test-close-btn" type="button" aria-label="Закрыть"></button>
+          </div>
+
+          <div class="test-group">
+            <div class="test-group-label">Ресурсы и окна</div>
+            <div class="test-grid">
+              <button class="test-btn" data-test-action="resources" type="button">+200 зол. / +120 самоцв.</button>
+              <button class="test-btn" data-test-action="heal" type="button">Ремонт ворот</button>
+              <button class="test-btn" data-test-action="special_tiles" type="button">3 спец-желоба</button>
+              <button class="test-btn" data-test-action="armory" type="button">Оружейная</button>
+              <button class="test-btn" data-test-action="open_map" type="button">Карта кампании</button>
+              <button class="test-btn" data-test-action="unlock_all_levels" type="button">Открыть 10 ур.</button>
+              <button class="test-btn test-btn-span" data-test-action="sprite_sheet" type="button">Спрайт-лист персонажей</button>
+            </div>
+          </div>
+
+          <div class="test-group">
+            <div class="test-group-label">Каст самоцветов (все 9 × тиры 1–3)</div>
+            <div class="test-gem-controls">
+              <select id="test-gem-select" class="test-select" aria-label="Самоцвет">
+                <option value="fire">Огонь</option>
+                <option value="lightning">Молния</option>
+                <option value="poison">Яд</option>
+                <option value="dome">Купол</option>
+                <option value="frost">Мороз</option>
+                <option value="stone">Камень</option>
+                <option value="goblin">Гоблины</option>
+                <option value="light">Свет</option>
+                <option value="wind">Ветер</option>
+              </select>
+              <select id="test-gem-lvl" class="test-select test-select-sm" aria-label="Уровень самоцвета">
+                <option value="1">Ур. 1</option>
+                <option value="2">Ур. 2</option>
+                <option value="3">Ур. 3</option>
+                <option value="4">Ур. 4</option>
+                <option value="5">Ур. 5</option>
+              </select>
+            </div>
+            <div class="test-grid test-grid-3">
+              <button class="test-btn" data-test-action="cast_any_t1" type="button">Тир 1 (×5)</button>
+              <button class="test-btn" data-test-action="cast_any_t2" type="button">Тир 2 (×7)</button>
+              <button class="test-btn" data-test-action="cast_any_t3" type="button">Тир 3 (×9)</button>
+            </div>
+            <div class="test-grid test-grid-3" style="margin-top:4px;">
+              <button id="test-cast-0" class="test-btn" data-test-action="cast_slot_0" type="button">Огонь</button>
+              <button id="test-cast-1" class="test-btn" data-test-action="cast_slot_1" type="button">Купол</button>
+              <button id="test-cast-2" class="test-btn" data-test-action="cast_slot_2" type="button">Гоблины</button>
+            </div>
+          </div>
+
+          <div class="test-group">
+            <div class="test-group-label">Враги и волны</div>
+            <div class="test-grid">
+              <button class="test-btn" data-test-action="spawn_ram" type="button">Таран</button>
+              <button class="test-btn" data-test-action="spawn_dragon" type="button">Дракон</button>
+              <button class="test-btn" data-test-action="spawn_ice" type="button">Лед. маг</button>
+              <button class="test-btn" data-test-action="spawn_thief" type="button">Воришка</button>
+              <button class="test-btn" data-test-action="next_wave" type="button">След. волна</button>
+              <button class="test-btn test-btn-danger" data-test-action="defeat" type="button">Поражение</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact 32-Bit Wizard Mentor Tutorial Scroll -->
+        <div id="tutorial-card" class="tutorial-card hidden" role="dialog" aria-label="Обучение">
+          <div class="tut-wizard-medal">
+            <img src="./assets/arcade32/portrait_wizard.png?v=pol1" width="60" height="60" alt="Маг" draggable="false" />
+          </div>
+          <div class="tut-scroll-inner">
+            <div class="tut-top-row">
+              <div id="tut-dots" class="tut-dots"></div>
+              <span id="tut-step-label" class="hidden">1/4</span>
+              <button id="btn-tut-skip" class="tut-skip-btn" type="button">Пропустить</button>
+            </div>
+            <div id="tut-title" class="tut-title">Выбери желоб</div>
+            <p id="tut-body" class="tut-body"></p>
+            <button id="btn-tut-next" class="primary-btn small-primary hidden" type="button">В бой</button>
+          </div>
+        </div>
+
+        <!-- Center Medieval Parchment Wave Banner Scroll -->
+        <div id="wave-banner" class="wave-banner hidden">
+          <div id="wave-banner-sub" class="wave-banner-sub">Этап 1</div>
+          <div id="wave-banner-title" class="wave-banner-title num">Волна 1/3</div>
+        </div>
+
+        <!-- Floating Heraldic Circuit Preview Badge -->
+        <div id="circuit-preview-badge" class="circuit-preview-badge hidden"></div>
+
+        <!-- Bottom 3-Tile Tray + Shake Button -->
+        <div id="bottom-controls">
+          <div id="tile-tray-wrap">
+            <div id="tile-tray">
+              <div class="tray-slot" data-slot="0"></div>
+              <div class="tray-slot" data-slot="1"></div>
+              <div class="tray-slot" data-slot="2"></div>
+            </div>
+
+            <!-- Goblin Thief Overlay on Tray (32-Bit Arcade Portrait!) -->
+            <div id="goblin-thief-el" class="goblin-thief hidden" role="button" tabindex="0" aria-label="Гоблин-воришка. Нажмите 2 раза">
+              <div class="thief-timer-ring">
+                <svg viewBox="0 0 44 44">
+                  <circle class="ring-bg" cx="22" cy="22" r="19" />
+                  <circle id="thief-ring-progress" class="ring-fg" cx="22" cy="22" r="19" />
+                </svg>
+              </div>
+              <img src="./assets/arcade32/portrait_thief.png" class="thief-portrait-img" width="66" height="66" alt="Гоблин-воришка" draggable="false" />
+              <div id="thief-hits-badge" class="thief-hits-badge num">Клик 2×</div>
+            </div>
+          </div>
+
+          <button id="btn-shake" class="shake-btn" type="button" title="Сбросить незамороженные желоба (9 с)">
+            <svg class="shake-cd-svg" viewBox="0 0 76 76">
+              <circle class="cd-track" cx="38" cy="38" r="35" />
+              <circle id="shake-cd-ring" class="cd-fill" cx="38" cy="38" r="35" />
+            </svg>
+            <div class="shake-inner">
+              <span id="shake-cd-text" class="shake-cd-text num hidden">9</span>
+            </div>
+            <span class="shake-label">Встряхнуть</span>
+          </button>
+        </div>
+
+        <div id="drag-ghost" class="drag-ghost hidden"></div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Пауза">
+          <div class="modal-card small-modal menu-modal wood-panel">
+            <h2 class="modal-title">Пауза</h2>
+            <p class="modal-desc">Бой остановлен</p>
+            <div class="menu-stack">
+              <button id="btn-resume" class="primary-btn menu-btn" type="button">Продолжить</button>
+              <button id="btn-pause-settings" class="chrome-btn menu-btn" type="button">Настройки</button>
+              <button id="btn-restart-pause" class="chrome-btn menu-btn" type="button">Заново</button>
+              <button id="btn-pause-map" class="chrome-btn menu-btn" type="button">На карту</button>
+              <button id="btn-pause-menu" class="chrome-btn menu-btn" type="button">В меню</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: 32-BIT DEFENSE GAUGES + 2x2 RESOURCES + ENEMY WANTED PLAQUES -->
+      <aside id="sidebar-right" class="sidebar wood-panel">
+        <button class="drawer-close-btn" data-close-drawer="right" type="button" aria-label="Закрыть"></button>
+
+        <section class="panel-section">
+          <h2 class="plaque-title">Оборона</h2>
+
+          <!-- 32-Bit Arcade Iron & Ruby Gate HP Bar + Sapphire Shield Bar -->
+          <div class="arcade-bars">
+            <div class="arcade-bar-row" title="Прочность ворот башни">
+              <span class="bar-emblem" data-ico="heart"></span>
+              <div class="bar-frame">
+                <div class="bar-well">
+                  <div id="stat-hp-fill" class="bar-fill-hp" style="width: 100%"></div>
+                </div>
+                <span id="stat-hp-text" class="bar-value num">120/120</span>
+              </div>
+            </div>
+            <div id="stat-shield-row" class="arcade-bar-row hidden" title="Активный купол">
+              <span class="bar-emblem" data-ico="shield"></span>
+              <div class="bar-frame">
+                <div class="bar-well">
+                  <div id="stat-shield-fill" class="bar-fill-shield" style="width: 0%"></div>
+                </div>
+                <span id="stat-shield-text" class="bar-value num">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2x2 Carved Wooden Resource Tiles -->
+          <div class="stats-grid-2x2">
+            <div class="stat-tile" title="Этап и волна">
+              <span class="ico-slot" data-ico="tower"></span>
+              <span id="stat-stage-wave" class="stat-val num">1 · 1/3</span>
+            </div>
+            <div class="stat-tile" title="Счёт">
+              <span class="ico-slot" data-ico="trophy"></span>
+              <span id="stat-score" class="stat-val num">0</span>
+            </div>
+            <div class="stat-tile" title="Золото">
+              <span class="ico-slot ico-gold" data-ico="coin"></span>
+              <span id="stat-gold" class="stat-val val-gold num">0</span>
+            </div>
+            <div class="stat-tile" title="Самоцветы">
+              <span class="ico-slot ico-dust" data-ico="dust"></span>
+              <span id="stat-dust" class="stat-val val-dust num">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section waves-section">
+          <div class="waves-head">
+            <h2 class="plaque-title">Волны</h2>
+            <span id="wave-counter-badge" class="wave-meta num">1/3</span>
+          </div>
+          <div id="enemy-roster" class="enemy-roster"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- BETWEEN-STAGE HUB & SHOP: "ОРУЖЕЙНАЯ" -->
+    <div id="armory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Оружейная">
+      <div class="armory-window wood-panel">
+        <div class="armory-header">
+          <div class="shopkeeper-wrap">
+            <div class="shopkeeper-portrait">
+              <img src="./assets/arcade32/portrait_shopkeeper.png" class="shopkeeper-img" width="74" height="74" alt="Гоблин-торговец" draggable="false" />
+            </div>
+            <div class="shopkeeper-info">
+              <h2 class="armory-title">Оружейная</h2>
+              <p id="shopkeeper-quote" class="shopkeeper-quote">Товар для защиты</p>
+            </div>
+          </div>
+
+          <div class="armory-header-right">
+            <div class="armory-currencies">
+              <div class="stat-tile currency-tile" title="Золото">
+                <span class="ico-slot ico-gold" data-ico="coin" aria-hidden="true"></span>
+                <span id="shop-gold" class="currency-val val-gold num">0</span>
+              </div>
+              <div class="stat-tile currency-tile" title="Самоцветы">
+                <span class="ico-slot ico-dust" data-ico="dust" aria-hidden="true"></span>
+                <span id="shop-dust" class="currency-val val-dust num">0</span>
+              </div>
+            </div>
+            <button id="btn-armory-x" class="test-close-btn" type="button" aria-label="Закрыть оружейную"></button>
+          </div>
+        </div>
+
+        <div class="armory-tabs-bar">
+          <div class="armory-tabs" role="tablist">
+            <button class="armory-tab active" data-tab="gems" type="button">Самоцветы</button>
+            <button class="armory-tab" data-tab="tower" type="button">Башня</button>
+            <button class="armory-tab" data-tab="forge" type="button">Желоба</button>
+          </div>
+          <div id="stage-reward-strip" class="reward-pill" title="Награда за уцелевшие ворота">
+            <span class="ico-slot ico-dust" data-ico="dust"></span>
+            <span id="reward-dust-gain" class="val-dust num">+0</span>
+          </div>
+        </div>
+
+        <div id="armory-items" class="armory-items"></div>
+
+        <div class="armory-footer">
+          <button id="btn-next-stage" class="primary-btn" type="button">В бой</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFEAT MODAL ("ВОРОТА ПАЛИ") -->
+    <div id="defeat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ворота пали">
+      <div class="modal-card defeat-window wood-panel">
+        <div class="defeat-crest">
+          <img src="./assets/arcade32/emblem_defeat.png" width="84" height="78" alt="" draggable="false" />
+        </div>
+        <h2 class="defeat-title">Ворота пали</h2>
+        <div class="defeat-scroll">
+          <div class="defeat-grid">
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Этап</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="tower" aria-hidden="true"></span>
+                <span id="def-stage" class="num">1 · 1/3</span>
+              </span>
+            </div>
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Враги</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="swords" aria-hidden="true"></span>
+                <span id="def-kills" class="num">0</span>
+              </span>
+            </div>
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Заклинания</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="fire" aria-hidden="true"></span>
+                <span id="def-casts" class="num">0</span>
+              </span>
+            </div>
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Счёт</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="trophy" aria-hidden="true"></span>
+                <span id="def-score" class="num">0</span>
+              </span>
+            </div>
+          </div>
+          <span id="def-maxchain" class="hidden">0</span>
+        </div>
+        <div class="menu-stack">
+          <button id="btn-revive-ad" class="ad-reward-btn menu-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm5 4.5v7l6-3.5-6-3.5z"/></svg>
+            <span>Восстановить ворота +60%</span>
+          </button>
+          <button id="btn-retry" class="primary-btn menu-btn" type="button">Заново</button>
+          <button id="btn-defeat-map" class="chrome-btn menu-btn" type="button">На карту</button>
+          <button id="btn-defeat-menu" class="chrome-btn menu-btn" type="button">В меню</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY MODAL ("УРОВЕНЬ ПРОЙДЕН") -->
+    <div id="victory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Уровень пройден">
+      <div class="modal-card victory-window wood-panel">
+        <div id="vic-stars" class="vic-stars-row"></div>
+        <h2 id="vic-title" class="defeat-title">Уровень пройден</h2>
+        <div class="defeat-scroll">
+          <div class="defeat-grid">
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Уровень</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="map" aria-hidden="true"></span>
+                <span id="vic-level" class="num">1/10</span>
+              </span>
+            </div>
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Ворота</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="heart" aria-hidden="true"></span>
+                <span id="vic-hp" class="num">100%</span>
+              </span>
+            </div>
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Награда</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot ico-dust" data-ico="dust" aria-hidden="true"></span>
+                <span id="vic-gems" class="val-dust num">+40</span>
+              </span>
+            </div>
+            <div class="defeat-cell">
+              <span class="defeat-cell-label">Счёт</span>
+              <span class="defeat-cell-val">
+                <span class="ico-slot" data-ico="trophy" aria-hidden="true"></span>
+                <span id="vic-score" class="num">0</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-stack">
+          <button id="btn-double-gems-ad" class="ad-reward-btn menu-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm5 4.5v7l6-3.5-6-3.5z"/></svg>
+            <span id="btn-double-gems-label">×2 самоцветов</span>
+          </button>
+          <button id="btn-vic-next" class="primary-btn menu-btn" type="button">Дальше</button>
+          <button id="btn-vic-armory" class="chrome-btn menu-btn" type="button">Оружейная</button>
+          <button id="btn-vic-map" class="chrome-btn menu-btn" type="button">На карту</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDICATED CAMPAIGN ADVENTURE MAP SCREEN (10 LEVELS) -->
+    <section id="campaign-screen" class="campaign-screen hidden" aria-label="Карта кампании">
+      <header class="campaign-topbar wood-panel">
+        <div class="camp-head-left">
+          <button id="btn-camp-menu" class="chrome-btn icon-only" type="button" title="Главное меню" aria-label="Главное меню">
+            <span class="ico-slot" data-ico="home"></span>
+          </button>
+          <h1 class="plaque-title camp-title-plaque">Кампания</h1>
+          <div class="camp-stars-pill" title="Заработанные звёзды кампании">
+            <img src="./assets/arcade32/map_star_on.png" width="18" height="18" alt="" draggable="false" />
+            <span id="camp-stars-total" class="num">0/30</span>
+          </div>
+        </div>
+
+        <span class="camp-bar-divider" aria-hidden="true"></span>
+
+        <div class="camp-head-right">
+          <div class="stat-tile camp-curr-tile" title="Золото">
+            <span class="ico-slot ico-gold" data-ico="coin"></span>
+            <span id="camp-gold" class="currency-val val-gold num">0</span>
+          </div>
+          <div class="stat-tile camp-curr-tile" title="Самоцветы">
+            <span class="ico-slot ico-dust" data-ico="dust"></span>
+            <span id="camp-dust" class="currency-val val-dust num">0</span>
+          </div>
+          <button id="btn-camp-armory" class="chrome-btn" type="button">Оружейная</button>
+          <div class="camp-test-wrap hidden">
+            <button id="btn-camp-test" class="chrome-btn icon-only" type="button" title="Инструменты теста" aria-label="Тест">
+              <span class="ico-slot" data-ico="flask"></span>
+            </button>
+            <div id="camp-test-menu" class="camp-test-menu wood-panel hidden">
+              <button class="test-btn" data-camp-action="resources" type="button">+200 зол. / +120 самоцв.</button>
+              <button class="test-btn" data-camp-action="unlock_all" type="button">Открыть все 10 ур.</button>
+              <button class="test-btn test-btn-danger" data-camp-action="reset_campaign" type="button">Сброс кампании</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="campaign-map-viewport">
+        <div id="campaign-map-board" class="campaign-map-board wood-panel">
+          <img src="./assets/arcade32/campaign_map_bg.jpg" class="campaign-map-img" alt="Карта приключений" draggable="false" />
+          <svg id="campaign-trail-svg" class="campaign-trail-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <div id="campaign-nodes-layer" class="campaign-nodes-layer"></div>
+        </div>
+      </div>
+
+      <footer class="campaign-detail-bar wood-panel">
+        <div class="camp-detail-info">
+          <div class="camp-detail-top">
+            <span id="camp-lvl-badge" class="camp-lvl-badge num">Ур. 1</span>
+            <h2 id="camp-lvl-name" class="camp-lvl-name">Лесная застава</h2>
+            <span id="camp-lvl-biome" class="camp-biome-tag">Опушка</span>
+          </div>
+          <div class="camp-detail-meta">
+            <div id="camp-lvl-stars" class="camp-detail-stars"></div>
+            <span class="camp-meta-sep">·</span>
+            <span id="camp-lvl-waves" class="camp-meta-txt num">3 волны</span>
+            <span class="camp-meta-sep">·</span>
+            <span class="camp-reward-inline" title="Награда за прохождение">
+              <span class="ico-slot ico-dust" data-ico="dust"></span>
+              <span id="camp-lvl-reward" class="val-dust num">+40</span>
+            </span>
+          </div>
+        </div>
+
+        <span class="camp-bar-divider" aria-hidden="true"></span>
+
+        <div class="camp-detail-enemies">
+          <span class="camp-group-label">Враги</span>
+          <div id="camp-lvl-enemies" class="camp-enemies-strip"></div>
+        </div>
+
+        <span class="camp-bar-divider" aria-hidden="true"></span>
+
+        <div class="camp-detail-cta">
+          <button id="btn-camp-play" class="primary-btn camp-play-btn" type="button">В бой</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- MAIN MENU SCREEN ("ГЛАВНОЕ МЕНЮ") -->
+    <section id="main-menu-screen" class="main-menu-screen" aria-label="Главное меню">
+      <div class="main-menu-backdrop" aria-hidden="true"></div>
+      <div class="main-menu-wrap">
+        <div class="menu-brand">
+          <div class="menu-emblem-row" aria-hidden="true">
+            <img src="./assets/arcade32/gem_fire.png?v=gems1" class="menu-gem-side" width="32" height="32" alt="" draggable="false" />
+            <img src="./assets/arcade32/mana_gem.png?v=menu2" class="menu-crystal-main" width="46" height="68" alt="" draggable="false" />
+            <img src="./assets/arcade32/gem_dome.png?v=gems1" class="menu-gem-side" width="32" height="32" alt="" draggable="false" />
+          </div>
+          <h1 class="menu-title">Рунный посох</h1>
+          <div id="menu-progress-pill" class="menu-progress-pill">
+            <span id="menu-prog-level" class="num">Ур. 1/10</span>
+            <span class="camp-meta-sep">·</span>
+            <span class="menu-prog-star">
+              <img src="./assets/arcade32/map_star_on.png" width="15" height="15" alt="" draggable="false" />
+              <span id="menu-prog-stars" class="num">0/30</span>
+            </span>
+          </div>
+        </div>
+
+        <nav class="main-menu-panel wood-panel" aria-label="Меню игры">
+          <button id="btn-menu-continue" class="primary-btn menu-btn" type="button">
+            <span id="menu-continue-label">Продолжить</span>
+          </button>
+          <button id="btn-menu-campaign" class="chrome-btn menu-btn" type="button">Кампания</button>
+          <button id="btn-menu-armory" class="chrome-btn menu-btn" type="button">Оружейная</button>
+          <button id="btn-menu-tutorial" class="chrome-btn menu-btn" type="button">Пройти обучение</button>
+          <button id="btn-menu-settings" class="chrome-btn menu-btn" type="button">Настройки</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL ("НАСТРОЙКИ") -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Настройки">
+      <div class="modal-card settings-window wood-panel">
+        <div class="settings-head">
+          <h2 class="armory-title">Настройки</h2>
+          <button id="btn-settings-x" class="test-close-btn" type="button" aria-label="Закрыть"></button>
+        </div>
+
+        <div class="settings-list">
+          <div class="settings-row">
+            <span class="settings-label">Музыка</span>
+            <button id="set-music-btn" class="settings-toggle on" type="button">Вкл</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Звуки</span>
+            <button id="set-sfx-btn" class="settings-toggle on" type="button">Вкл</button>
+          </div>
+          <div class="settings-row settings-row-slider">
+            <span class="settings-label">Громкость</span>
+            <div class="settings-slider-wrap">
+              <input id="set-vol-range" class="settings-slider" type="range" min="0" max="100" value="72" aria-label="Громкость" />
+              <span id="set-vol-val" class="settings-vol-val num">72%</span>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Тряска экрана</span>
+            <button id="set-shake-btn" class="settings-toggle on" type="button">Вкл</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Обучение</span>
+            <button id="set-tut-reset" class="settings-action-btn" type="button">Показать снова</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Прогресс кампании</span>
+            <button id="set-camp-reset" class="settings-action-btn danger" type="button">Сбросить</button>
+          </div>
+        </div>
+
+        <button id="btn-settings-close" class="primary-btn menu-btn" type="button">Готово</button>
+      </div>
+    </div>
+
+    <!-- SPRITE SHEET PREVIEW MODAL -->
+    <div id="sprite-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Спрайт-лист">
+      <div class="sprite-window wood-panel">
+        <div class="sprite-head">
+          <h2 class="armory-title">Спрайт-лист</h2>
+          <button id="btn-sprite-close" class="test-close-btn" type="button" aria-label="Закрыть"></button>
+        </div>
+
+        <div class="sprite-live-bar">
+          <div class="sprite-mode-tabs">
+            <button class="sprite-mode-btn active" data-sprite-mode="walk" type="button">Ходьба</button>
+            <button class="sprite-mode-btn" data-sprite-mode="attack" type="button">Атака</button>
+            <button class="sprite-mode-btn" data-sprite-mode="hurt" type="button">Урон</button>
+          </div>
+          <canvas id="sprite-preview-canvas" width="700" height="104"></canvas>
+        </div>
+
+        <div class="sprite-atlas-wrap">
+          <div class="sprite-col-headers">
+            <span></span>
+            <span>Ходьба 1</span>
+            <span>Ходьба 2</span>
+            <span>Ходьба 3</span>
+            <span>Ходьба 4</span>
+            <span>Замах</span>
+            <span>Удар</span>
+            <span>Урон</span>
+          </div>
+          <div class="sprite-atlas-body">
+            <div class="sprite-row-labels">
+              <span>Маг</span>
+              <span>Разведчик</span>
+              <span>Рыцарь</span>
+              <span>Таран</span>
+              <span>Дракон</span>
+              <span>Лед. маг</span>
+              <span>Помощник</span>
+            </div>
+            <img src="./assets/characters_sheet.png?v=walk5" alt="Спрайт-лист персонажей 7x7" class="sprite-atlas-img" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Floating Gem Hover Tooltip (Armory & Board Sockets) -->
+    <div id="gem-hover-tip" class="gem-hover-tip hidden" role="tooltip"></div>
+
+    <script type="module" src="./src/game.js?v=pkb3"></script>
+</body>
+</html>

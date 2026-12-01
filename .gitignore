@@ -1,0 +1,8 @@
+# Exclude dev tools, skills, release archives, and raw assets from GitHub Pages repo
+.agents/
+dist/
+tools/
+AGENTS.md
+Gemini_Generated_Image_*.jpeg
+.DS_Store
+Thumbs.db

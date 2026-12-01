@@ -1,0 +1,312 @@
+{
+  "sheet": "assets/characters_sheet.png",
+  "frameWidth": 304,
+  "frameHeight": 164,
+  "columns": 7,
+  "rows": 7,
+  "columnNames": [
+    "Ходьба 1",
+    "Ходьба 2",
+    "Ходьба 3",
+    "Ходьба 4",
+    "Замах",
+    "Удар",
+    "Урон"
+  ],
+  "characters": {
+    "wizard": {
+      "row": 0,
+      "label": "Маг",
+      "anchorX": 152,
+      "anchorY": 152,
+      "flying": false,
+      "scale": 0.72,
+      "walkFps": 5.0,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 5.0,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "goblin_scout": {
+      "row": 1,
+      "label": "Гоблин-разведчик",
+      "anchorX": 152,
+      "anchorY": 152,
+      "flying": false,
+      "scale": 0.56,
+      "walkFps": 9.5,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 9.5,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "knight": {
+      "row": 2,
+      "label": "Рыцарь",
+      "anchorX": 152,
+      "anchorY": 152,
+      "flying": false,
+      "scale": 0.66,
+      "walkFps": 7.5,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 7.5,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "battering_ram": {
+      "row": 3,
+      "label": "Рыцарь с тараном",
+      "anchorX": 152,
+      "anchorY": 152,
+      "flying": false,
+      "scale": 0.78,
+      "walkFps": 6.5,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 6.5,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "dragon": {
+      "row": 4,
+      "label": "Красный дракон",
+      "anchorX": 152,
+      "anchorY": 82,
+      "flying": true,
+      "scale": 0.8,
+      "walkFps": 8.0,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8.0,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "ice_mage": {
+      "row": 5,
+      "label": "Ледяной маг",
+      "anchorX": 152,
+      "anchorY": 152,
+      "flying": false,
+      "scale": 0.68,
+      "walkFps": 6.0,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 6.0,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    },
+    "ally_goblin": {
+      "row": 6,
+      "label": "Гоблин-помощник",
+      "anchorX": 152,
+      "anchorY": 152,
+      "flying": false,
+      "scale": 0.56,
+      "walkFps": 9.5,
+      "animations": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 9.5,
+          "loop": true
+        },
+        "attack_windup": {
+          "frames": [
+            4
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "attack_strike": {
+          "frames": [
+            5
+          ],
+          "fps": 1,
+          "loop": false
+        },
+        "hurt": {
+          "frames": [
+            6
+          ],
+          "fps": 1,
+          "loop": false
+        }
+      }
+    }
+  }
+}
