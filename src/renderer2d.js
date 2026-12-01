@@ -397,6 +397,12 @@ export class Renderer2D {
         const trayBottom = trayScale < 0.72 ? 6 : (trayScale < 0.9 ? 10 : 18);
         bottomCtrl.style.setProperty('--tray-scale', trayScale.toFixed(3));
         bottomCtrl.style.setProperty('--tray-bottom', `${trayBottom}px`);
+        const tutCard = document.getElementById('tutorial-card');
+        if (tutCard) {
+          const baseTrayH = window.innerWidth <= 395 ? 82 : (window.innerWidth <= 600 ? 90 : 102);
+          const tutBottom = Math.round(trayBottom + baseTrayH * trayScale + 10);
+          tutCard.style.setProperty('--tut-bottom', `${tutBottom}px`);
+        }
       }
     }
   }

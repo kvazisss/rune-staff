@@ -860,13 +860,15 @@ export class GameUI {
     }, 180);
   }
 
-  updateDragGhost(visible, tile, clientX, clientY) {
+  updateDragGhost(visible, tile, clientX, clientY, isTouchDrag = false) {
     if (!visible || !tile) {
       this.el.dragGhost.classList.add('hidden');
+      this.el.dragGhost.classList.remove('touch-dragging');
       this._ghostKey = null;
       return;
     }
     this.el.dragGhost.classList.remove('hidden');
+    this.el.dragGhost.classList.toggle('touch-dragging', !!isTouchDrag);
     this.el.dragGhost.style.left = `${clientX}px`;
     this.el.dragGhost.style.top = `${clientY}px`;
     const key = tile.type;

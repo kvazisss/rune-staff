@@ -1241,6 +1241,7 @@ input:focus-visible,
   display: flex;
   align-items: center;
   pointer-events: auto;
+  touch-action: none;
 }
 
 .tray-handle {
@@ -1262,6 +1263,7 @@ input:focus-visible,
   background-image: url('./assets/arcade32/tray_frame.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
+  touch-action: none;
 }
 
 .tray-slot {
@@ -1276,6 +1278,7 @@ input:focus-visible,
   position: relative;
   flex-shrink: 0;
   cursor: grab;
+  touch-action: none;
   transition: transform 0.24s var(--ease), border-color 0.22s var(--ease);
 }
 
@@ -1496,6 +1499,12 @@ input:focus-visible,
   pointer-events: none;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
   z-index: 60;
+}
+.drag-ghost.touch-dragging {
+  width: 64px;
+  height: 64px;
+  opacity: 0.92;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65));
 }
 .drag-ghost .tray-tile-img {
   transition: transform 0.2s var(--ease);
@@ -3085,6 +3094,57 @@ input:focus-visible,
   .armory-items { grid-template-columns: 1fr; }
   .gems-columns { grid-template-columns: 1fr; }
   .staff-sockets-bar { flex-direction: column; padding: 8px 10px; gap: 8px; }
+
+  /* Mobile / Tablet Tutorial Card: compact semi-transparent banner above tray, never covering top battle scene */
+  .tutorial-card {
+    top: auto;
+    bottom: max(var(--tut-bottom, 112px), calc(env(safe-area-inset-bottom) + 96px));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 0;
+    padding: 8px 12px 8px 48px;
+    background-image: none;
+    background-color: rgba(24, 16, 11, 0.82);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(217, 160, 67, 0.42);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    transition: opacity 0.14s var(--ease);
+  }
+  body.is-dragging-tile .tutorial-card {
+    opacity: 0.22;
+  }
+  .tutorial-card .tut-skip-btn,
+  .tutorial-card #btn-tut-next {
+    pointer-events: auto;
+  }
+  .tut-wizard-medal {
+    left: 6px;
+    width: 36px;
+    height: 36px;
+  }
+  .tut-wizard-medal img { width: 36px; height: 36px; }
+  .tut-scroll-inner { gap: 2px; }
+  .tut-gem { width: 14px; height: 14px; }
+  .tut-title {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+  .tut-body {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+  .tut-skip-btn {
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .tut-skip-btn:hover { color: var(--text-primary); }
 }
 
 @media (max-width: 960px) {
@@ -3241,21 +3301,18 @@ input:focus-visible,
     padding: 0 6px;
   }
 
-  /* Tutorial Scroll & Wave Banner */
+  /* Wave Banner (Tutorial Card uses compact bottom layout from <=1024px) */
   .tutorial-card {
-    top: 46px;
-    left: 14px;
-    right: 10px;
-    width: auto;
-    min-height: 110px;
-    padding: 18px 16px 18px 42px;
+    left: 8px;
+    right: 8px;
+    padding: 8px 12px 8px 44px;
   }
   .tut-wizard-medal {
-    left: -10px;
-    width: 48px;
-    height: 48px;
+    left: 4px;
+    width: 34px;
+    height: 34px;
   }
-  .tut-wizard-medal img { width: 48px; height: 48px; }
+  .tut-wizard-medal img { width: 34px; height: 34px; }
   .wave-banner { min-width: 224px; height: 78px; padding: 18px 40px 12px; }
   .wave-banner-title { font-size: 17px; }
 

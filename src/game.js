@@ -23,8 +23,8 @@ import {
   GATE_HIT_X,
   CRYSTAL_POS,
   SOCKET_POS
-} from './renderer2d.js?v=gp3';
-import { GameUI } from './ui.js?v=feat1';
+} from './renderer2d.js?v=mob1';
+import { GameUI } from './ui.js?v=mob1';
 import { ads } from './ads.js?v=pkb3';
 
 const SHAKE_COOLDOWN_SEC = 9.0;
@@ -109,6 +109,7 @@ class RuneStaffGame2D {
     // Interaction state
     this.selectedTrayIdx = -1;
     this.draggingTrayIdx = -1;
+    this.dragPointerId = null;
     this.isPointerDragging = false;
     this.dragStartClient = { x: 0, y: 0 };
     this.hoverCell = null;
@@ -1293,22 +1294,29 @@ class RuneStaffGame2D {
         sound.ensureContext();
         e.preventDefault();
         this.draggingTrayIdx = idx;
+        this.dragPointerId = e.pointerId;
         this.isPointerDragging = false;
         this.dragStartClient = { x: e.clientX, y: e.clientY };
+        try {
+          slotEl.setPointerCapture(e.pointerId);
+        } catch {}
       });
     });
 
     window.addEventListener('pointermove', (e) => {
       if (this.state.phase !== 'playing') return;
+      if (this.draggingTrayIdx !== -1 && this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
       this.lastPointerClient = { x: e.clientX, y: e.clientY };
       this.lastPointerType = e.pointerType || 'mouse';
 
       if (this.draggingTrayIdx !== -1) {
         const dx = e.clientX - this.dragStartClient.x;
         const dy = e.clientY - this.dragStartClient.y;
-        if (!this.isPointerDragging && Math.hypot(dx, dy) > 8) {
+        const threshold = this.lastPointerType === 'touch' ? 4 : 8;
+        if (!this.isPointerDragging && Math.hypot(dx, dy) > threshold) {
           this.isPointerDragging = true;
           this.selectedTrayIdx = this.draggingTrayIdx;
+          this.setDraggingVisualState(true);
           if (this.tutorial.active && this.tutorial.step === 0) this.advanceTutorialTo(1);
           this.refreshTrayUI();
         }
@@ -1316,7 +1324,10 @@ class RuneStaffGame2D {
 
       const activeIdx = this.getActiveTrayIndex();
       if (activeIdx !== -1) {
-        const hit = this.renderer.hitTestBoardCell(e.clientX, e.clientY);
+        const pt = this.isPointerDragging
+          ? this.getDragPoint(e.clientX, e.clientY, this.lastPointerType)
+          : { x: e.clientX, y: e.clientY };
+        const hit = this.renderer.hitTestBoardCell(pt.x, pt.y);
         const changed = (!hit && this.hoverCell) || (hit && (!this.hoverCell || hit.col !== this.hoverCell.col || hit.row !== this.hoverCell.row));
         this.hoverCell = hit;
         if (changed && hit) sound.playHoverTick();
@@ -1337,17 +1348,41 @@ class RuneStaffGame2D {
       }
     });
 
-    window.addEventListener('pointerup', (e) => {
-      if (this.state.phase !== 'playing') return;
+    const finishDragCancel = () => {
+      if (this.draggingTrayIdx === -1) return;
+      this.draggingTrayIdx = -1;
+      this.dragPointerId = null;
+      this.isPointerDragging = false;
+      this.selectedTrayIdx = -1;
+      this.hoverCell = null;
+      this.setDraggingVisualState(false);
+      this.ui.updateDragGhost(false, null, 0, 0);
+      this.refreshTrayUI();
+    };
 
-      if (this.draggingTrayIdx !== -1) {
+    window.addEventListener('pointercancel', (e) => {
+      if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
+      finishDragCancel();
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (this.state.phase !== 'playing') {
+        finishDragCancel();
+        return;
+      }
+
+      if (this.draggingTrayIdx !== -1 && (this.dragPointerId === null || e.pointerId === this.dragPointerId)) {
         const slotIdx = this.draggingTrayIdx;
         const wasDragging = this.isPointerDragging;
+        const pointerType = e.pointerType || this.lastPointerType || 'mouse';
         this.draggingTrayIdx = -1;
+        this.dragPointerId = null;
         this.isPointerDragging = false;
+        this.setDraggingVisualState(false);
 
         if (wasDragging) {
-          const hit = this.renderer.hitTestBoardCell(e.clientX, e.clientY);
+          const pt = this.getDragPoint(e.clientX, e.clientY, pointerType);
+          const hit = this.renderer.hitTestBoardCell(pt.x, pt.y);
           if (hit && this.canPlaceAt(hit.col, hit.row)) {
             this.placeTrayTileAt(slotIdx, hit.col, hit.row);
           } else {
@@ -1379,6 +1414,19 @@ class RuneStaffGame2D {
     });
   }
 
+  getDragPoint(clientX, clientY, pointerType) {
+    if (pointerType === 'touch') {
+      return { x: clientX, y: clientY - 48 };
+    }
+    return { x: clientX, y: clientY };
+  }
+
+  setDraggingVisualState(active) {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('is-dragging-tile', !!active);
+    }
+  }
+
   getActiveTrayIndex() {
     if (this.draggingTrayIdx !== -1 && this.isPointerDragging) return this.draggingTrayIdx;
     return this.selectedTrayIdx;
@@ -1387,14 +1435,20 @@ class RuneStaffGame2D {
   syncFloatingGhost() {
     const activeIdx = this.getActiveTrayIndex();
     const tile = activeIdx !== -1 ? this.tray[activeIdx] : null;
-    if (!tile || this.hoverCell) {
+    if (!tile) {
+      this.ui.updateDragGhost(false, null, 0, 0);
+      return;
+    }
+    const isTouchDrag = this.isPointerDragging && this.lastPointerType === 'touch';
+    if (this.hoverCell && !isTouchDrag) {
       this.ui.updateDragGhost(false, null, 0, 0);
       return;
     }
     const slotEl = this.ui.el.traySlots[activeIdx];
     const rect = slotEl ? slotEl.getBoundingClientRect() : null;
     if (this.isPointerDragging && this.lastPointerClient) {
-      this.ui.updateDragGhost(true, tile, this.lastPointerClient.x, this.lastPointerClient.y);
+      const pt = this.getDragPoint(this.lastPointerClient.x, this.lastPointerClient.y, this.lastPointerType);
+      this.ui.updateDragGhost(true, tile, pt.x, pt.y, isTouchDrag);
       return;
     }
     // When click-selected: if cursor is still over the selected slot (or on touch/keyboard),
@@ -1406,12 +1460,12 @@ class RuneStaffGame2D {
         p.y >= rect.top - 14 && p.y <= rect.bottom + 14
       );
       if (overSlot) {
-        this.ui.updateDragGhost(true, tile, rect.left + rect.width / 2, rect.top - 16);
+        this.ui.updateDragGhost(true, tile, rect.left + rect.width / 2, rect.top - 16, false);
         return;
       }
     }
     if (this.lastPointerClient) {
-      this.ui.updateDragGhost(true, tile, this.lastPointerClient.x, this.lastPointerClient.y);
+      this.ui.updateDragGhost(true, tile, this.lastPointerClient.x, this.lastPointerClient.y, false);
     }
   }
 
@@ -1446,8 +1500,10 @@ class RuneStaffGame2D {
   cancelSelection() {
     this.selectedTrayIdx = -1;
     this.draggingTrayIdx = -1;
+    this.dragPointerId = null;
     this.isPointerDragging = false;
     this.hoverCell = null;
+    this.setDraggingVisualState(false);
     this.ui.updateDragGhost(false, null, 0, 0);
     this.refreshTrayUI();
   }
